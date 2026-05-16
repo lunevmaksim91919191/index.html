@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Опрос: Гипертрофия мышц | ИС-13к Лунев М.А.</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f0f2f5;
+            padding: 20px;
+            color: #1e2a3a;
+        }
+
+        .container {
+            max-width: 1300px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            font-size: 1.8rem;
+            text-align: center;
+            margin-bottom: 0.5rem;
+            color: #0b3b5f;
+        }
+
+        .sub {
+            text-align: center;
+            color: #2c5282;
+            margin-bottom: 2rem;
+            border-bottom: 2px solid #cbd5e0;
+            display: inline-block;
+            width: auto;
+            margin-left: auto;
+            margin-right: auto;
+            padding-bottom: 0.5rem;
+        }
+
+        .two-columns {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 24px;
+        }
+
+        .survey-panel {
+            flex: 2;
+            min-width: 280px;
+            background: white;
+            border-radius: 28px;
+            box-shadow: 0 10px 25px -5px rgba(0,0,0,0.1);
+            padding: 20px 24px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .stats-panel {
+            flex: 3;
+            min-width: 320px;
+            background: white;
+            border-radius: 28px;
+            box-shadow: 0 10px 25px -5px rgba(0,0,0,0.1);
+            padding: 20px 24px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .question-card {
+            background: #f8fafc;
+            border-radius: 20px;
+            padding: 16px 18px;
+            margin-bottom: 24px;
+            border-left: 6px solid #3b82f6;
+        }
+
+        .question-text {
+            font-weight: 700;
+            font-size: 1rem;
+            margin-bottom: 12px;
+            color: #0f172a;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            padding-left: 8px;
+        }
+
+        .option {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+
+        input[type="radio"] {
+            width: 18px;
+            height: 18px;
+            accent-color: #3b82f6;
+            cursor: pointer;
+        }
+
+        button {
+            background: #3b82f6;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            font-size: 1rem;
+            font-weight: 600;
+            border-radius: 40px;
+            cursor: pointer;
+            margin-top: 8px;
+            margin-bottom: 16px;
+            transition: 0.2s;
+            width: 100%;
+        }
+
+        button:hover {
+            background: #2563eb;
+            transform: scale(0.98);
+        }
+
+        .reset-btn {
+            background: #475569;
+            margin-top: 8px;
+        }
+        .reset-btn:hover {
+            background: #1e293b;
+        }
+
+        .chart-container {
+            margin-bottom: 32px;
+            border-bottom: 1px solid #e2e8f0;
+            padding-bottom: 20px;
+        }
+
+        .chart-title {
+            font-weight: 600;
+            margin-bottom: 12px;
+            font-size: 0.95rem;
+            color: #1e293b;
+            background: #eef2ff;
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 30px;
+        }
+
+        canvas {
+            max-height: 250px;
+            width: 100%;
+        }
+
+        .footer-note {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 0.8rem;
+            color: #4b5563;
+        }
+
+        @media (max-width: 800px) {
+            .two-columns {
+                flex-direction: column;
+            }
+            .survey-panel, .stats-panel {
+                max-height: none;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>💪 Гипертрофия мышц: знания студентов</h1>
+    <div style="text-align: center;">
+        <div class="sub">Автор: Лунев М.А., группа ИС-13к | Курский политехнический колледж</div>
+    </div>
+
+    <div class="two-columns">
+        <!-- ЛЕВАЯ ЧАСТЬ: АНКЕТА -->
+        <div class="survey-panel">
+            <h3>📋 Пройдите опрос</h3>
+            <p style="font-size: 0.85rem; margin-bottom: 20px;">Ваши ответы сохранятся и повлияют на общую статистику. Всего 12 вопросов.</p>
+            <form id="quizForm"></form>
+            <button id="submitBtn">📊 Отправить ответы</button>
+            <button id="resetStatsBtn" class="reset-btn">🗑️ Сбросить всю статистику (админ)</button>
+            <div class="footer-note">
+                * Каждый новый опрос добавляется к общей статистике.<br>
+                Данные хранятся в вашем браузере (localStorage).
+            </div>
+        </div>
+
+        <!-- ПРАВАЯ ЧАСТЬ: ДИАГРАММЫ -->
+        <div class="stats-panel">
+            <h3>📈 Результаты опроса (накопленные данные)</h3>
+            <div id="chartsContainer">Загрузка диаграмм...</div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ---------- БЛОК ВОПРОСОВ (12 вопросов) ----------
+    const questions = [
+        {
+            text: "1. Что такое «технический отказ» в вашем понимании?",
+            options: [
+                "А) Жжение и боль в мышцах",
+                "Б) Невозможность выполнить следующее повторение с правильной техникой",
+                "В) Полный отказ мышц сокращаться (судорога)"
+            ]
+        },
+        {
+            text: "2. Как часто, по вашему мнению, нужно тренировать одну мышечную группу для роста?",
+            options: [
+                "А) Каждый день",
+                "Б) 1 раз в неделю",
+                "В) 2-3 раза в неделю (закрывая норму подходов)"
+            ]
+        },
+        {
+            text: "3. Что такое прогрессия нагрузок?",
+            options: [
+                "А) Постоянное увеличение весов или повторений",
+                "Б) Смена упражнений каждую тренировку",
+                "В) Увеличение времени отдыха между подходами"
+            ]
+        },
+        {
+            text: "4. Выберите лучший вариант для роста мышц спины:",
+            options: [
+                "А) Тяга верхнего блока к груди",
+                "Б) Подтягивания с весом/без (многосуставное)",
+                "В) Пуловер с гантелью"
+            ]
+        },
+        {
+            text: "5. Сколько белка (грамм на 1 кг массы тела) нужно для набора мышц?",
+            options: [
+                "А) 0,8–1 г",
+                "Б) 1,6–2,2 г",
+                "В) Более 3 г"
+            ]
+        },
+        {
+            text: "6. Что такое «профицит калорий»?",
+            options: [
+                "А) Потребление калорий ниже нормы",
+                "Б) Потребление калорий выше нормы на 5–15%",
+                "В) Полный отказ от углеводов"
+            ]
+        },
+        {
+            text: "7. Какой макронутриент является главным «строительным материалом» для мышц?",
+            options: [
+                "А) Жиры",
+                "Б) Углеводы",
+                "В) Белки"
+            ]
+        },
+        {
+            text: "8. Влияют ли кардиотренировки на потерю мышечной массы?",
+            options: [
+                "А) Да, любое кардио разрушает мышцы",
+                "Б) Нет, не влияют",
+                "В) Только длительное (>60 мин) высокоинтенсивное кардио при дефиците белка"
+            ]
+        },
+        {
+            text: "9. Является ли жжение в мышцах признаком хорошего подхода и роста?",
+            options: [
+                "А) Да, чем сильнее жжёт, тем лучше",
+                "Б) Нет, это закисление, которое может мешать достичь отказа"
+            ]
+        },
+        {
+            text: "10. Стоит ли равняться на профессиональных бодибилдеров (в плане программ)?",
+            options: [
+                "А) Да, это идеал",
+                "Б) Нет, они используют фармакологию и имеют другую генетику"
+            ]
+        },
+        {
+            text: "11. Сколько часов сна считается оптимальным для восстановления?",
+            options: [
+                "А) 4–5 часов",
+                "Б) 6–7 часов",
+                "В) 8 часов и более"
+            ]
+        },
+        {
+            text: "12. Ведёте ли вы дневник тренировок (записываете веса и повторы)?",
+            options: [
+                "А) Да, всегда",
+                "Б) Иногда, по памяти",
+                "В) Нет, зачем?"
+            ]
+        }
+    ];
+
+    // ---------- ПРЕДЗАГРУЖЕННЫЕ ОТВЕТЫ 27 СТУДЕНТОВ ----------
+    const preloadedResponses = [];
+
+    // Функция для генерации ответов по заданным количествам
+    function generateResponses(qIndex, counts) {
+        const responses = [];
+        for (let optIdx = 0; optIdx < counts.length; optIdx++) {
+            for (let i = 0; i < counts[optIdx]; i++) {
+                responses.push(optIdx);
+            }
+        }
+        // Перемешиваем
+        for (let i = responses.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [responses[i], responses[j]] = [responses[j], responses[i]];
+        }
+        return responses;
+    }
+
+    // Генерируем предзагруженные ответы для каждого вопроса
+    const preloadedCounts = [
+        [4, 19, 4],    // Вопрос 1: А-4, Б-19(70%), В-4
+        [12, 8, 7],    // Вопрос 2: А-12(44%), Б-8(30%), В-7(26%)
+        [20, 4, 3],    // Вопрос 3: А-20(74%), Б-4(15%), В-3(11%)
+        [5, 18, 4],    // Вопрос 4: А-5(19%), Б-18(67%), В-4(15%)
+        [3, 18, 6],    // Вопрос 5: А-3(11%), Б-18(67%), В-6(22%)
+        [4, 19, 4],    // Вопрос 6: А-4(15%), Б-19(70%), В-4(15%)
+        [2, 3, 22],    // Вопрос 7: А-2(7%), Б-3(11%), В-22(81%)
+        [11, 5, 11],   // Вопрос 8: А-11(41%), Б-5(19%), В-11(41%)
+        [11, 16],      // Вопрос 9: А-11(41%), Б-16(59%)
+        [8, 19],       // Вопрос 10: А-8(30%), Б-19(70%)
+        [3, 6, 18],    // Вопрос 11: А-3(11%), Б-6(22%), В-18(67%)
+        [6, 15, 6]     // Вопрос 12: А-6(22%), Б-15(56%), В-6(22%)
+    ];
+
+    // Собираем 27 предзагруженных ответов
+    for (let student = 0; student < 27; student++) {
+        const answers = [];
+        for (let qIdx = 0; qIdx < questions.length; qIdx++) {
+            // Берём ответ для этого студента из сгенерированного массива
+            if (student === 0) {
+                // Сохраняем сгенерированные массивы
+                window._pregen = window._pregen || [];
+                window._pregen[qIdx] = generateResponses(qIdx, preloadedCounts[qIdx]);
+            }
+            answers.push(window._pregen[qIdx][student]);
+        }
+        preloadedResponses.push({ answers: answers, timestamp: Date.now() - (27 - student) * 60000 });
+    }
+
+    const STORAGE_KEY = "muscle_hypertrophy_survey_responses";
+
+    // Инициализация localStorage предзагруженными данными
+    function initPreloadedData() {
+        const stored = localStorage.getItem(STORAGE_KEY);
+        if (!stored) {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(preloadedResponses));
+        }
+    }
+
+    function loadStats() {
+        const stored = localStorage.getItem(STORAGE_KEY);
+        if (stored) {
+            try {
+                return JSON.parse(stored);
+            } catch(e) { return []; }
+        }
+        return [];
+    }
+
+    function saveStats(stats) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(stats));
+    }
+
+    function addResponse(selectedIndices) {
+        const stats = loadStats();
+        stats.push({ answers: selectedIndices, timestamp: Date.now() });
+        saveStats(stats);
+    }
+
+    function getFrequencies() {
+        const stats = loadStats();
+        const totalResponses = stats.length;
+        if (totalResponses === 0) return questions.map(q => new Array(q.options.length).fill(0));
+        
+        const freq = questions.map(q => new Array(q.options.length).fill(0));
+        for (const resp of stats) {
+            const answers = resp.answers;
+            for (let qIdx = 0; qIdx < questions.length; qIdx++) {
+                const selectedIdx = answers[qIdx];
+                if (selectedIdx !== undefined && selectedIdx >= 0 && selectedIdx < freq[qIdx].length) {
+                    freq[qIdx][selectedIdx]++;
+                }
+            }
+        }
+        return freq;
+    }
+
+    // ---------- ОТРИСОВКА КРУГОВЫХ ДИАГРАММ ----------
+    let chartInstances = [];
+
+    // Цвета для диаграмм
+    const colorPalettes = [
+        ['#ef4444', '#22c55e', '#3b82f6'],  // 3 варианта
+        ['#ef4444', '#22c55e', '#3b82f6'],  // 3 варианта
+        ['#ef4444', '#22c55e', '#3b82f6'],  // 3 варианта
+        ['#ef4444', '#22c55e', '#3b82f6'],  // 3 варианта
+        ['#ef4444', '#22c55e', '#3b82f6'],  // 3 варианта
+        ['#ef4444', '#22c55e', '#3b82f6'],  // 3 варианта
+        ['#ef4444', '#f59e0b', '#22c55e'],  // 3 варианта
+        ['#ef4444', '#f59e0b', '#22c55e'],  // 3 варианта
+        ['#ef4444', '#22c55e'],             // 2 варианта
+        ['#ef4444', '#22c55e'],             // 2 варианта
+        ['#ef4444', '#f59e0b', '#22c55e'],  // 3 варианта
+        ['#ef4444', '#f59e0b', '#22c55e']   // 3 варианта
+    ];
+
+    function renderCharts() {
+        const container = document.getElementById("chartsContainer");
+        if (!container) return;
+        
+        const freq = getFrequencies();
+        const total = loadStats().length;
+        
+        if (total === 0) {
+            container.innerHTML = `<div style="text-align:center; padding:40px;">📭 Пока нет ответов. Пройдите опрос (левая колонка), чтобы увидеть диаграммы.</div>`;
+            return;
+        }
+        
+        container.innerHTML = '';
+        chartInstances.forEach(ch => { if(ch) ch.destroy(); });
+        chartInstances = [];
+        
+        for (let qIdx = 0; qIdx < questions.length; qIdx++) {
+            const q = questions[qIdx];
+            const counts = freq[qIdx];
+            const labels = q.options.map((opt) => {
+                return opt.length > 35 ? opt.substring(0, 33) + '…' : opt;
+            });
+            
+            const div = document.createElement('div');
+            div.className = 'chart-container';
+            const titleSpan = document.createElement('div');
+            titleSpan.className = 'chart-title';
+            titleSpan.innerText = `${qIdx+1}. ${q.text.substring(0, 70)}`;
+            div.appendChild(titleSpan);
+            
+            const canvas = document.createElement('canvas');
+            canvas.id = `chart_${qIdx}`;
+            canvas.width = 300;
+            canvas.height = 300;
+            div.appendChild(canvas);
+            container.appendChild(div);
+            
+            const ctx = canvas.getContext('2d');
+            const chart = new Chart(ctx, {
+                type: 'pie',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        data: counts,
+                        backgroundColor: colorPalettes[qIdx],
+                        borderColor: 'white',
+                        borderWidth: 2,
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                font: { size: 11 },
+                                padding: 8,
+                                generateLabels: function(chart) {
+                                    const data = chart.data;
+                                    return data.labels.map((label, i) => ({
+                                        text: `${label}: ${data.datasets[0].data[i]} чел. (${((data.datasets[0].data[i]/total)*100).toFixed(1)}%)`,
+                                        fillStyle: data.datasets[0].backgroundColor[i],
+                                        strokeStyle: 'white',
+                                        lineWidth: 2,
+                                        hidden: false,
+                                        index: i
+                                    }));
+                                }
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: (ctx) => {
+                                    const value = ctx.raw;
+                                    const percent = ((value/total)*100).toFixed(1);
+                                    return `${value} чел. (${percent}%)`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+            chartInstances.push(chart);
+        }
+        
+        const totalDiv = document.createElement('div');
+        totalDiv.style.marginTop = '20px';
+        totalDiv.style.fontWeight = 'bold';
+        totalDiv.style.textAlign = 'center';
+        totalDiv.innerHTML = `📌 Всего участников опроса: ${total}`;
+        container.appendChild(totalDiv);
+    }
+    
+    function buildForm() {
+        const formContainer = document.getElementById("quizForm");
+        if (!formContainer) return;
+        formContainer.innerHTML = '';
+        for (let i = 0; i < questions.length; i++) {
+            const q = questions[i];
+            const card = document.createElement('div');
+            card.className = 'question-card';
+            const qText = document.createElement('div');
+            qText.className = 'question-text';
+            qText.innerText = q.text;
+            card.appendChild(qText);
+            
+            const optsDiv = document.createElement('div');
+            optsDiv.className = 'options';
+            q.options.forEach((opt, optIdx) => {
+                const label = document.createElement('label');
+                label.className = 'option';
+                const radio = document.createElement('input');
+                radio.type = 'radio';
+                radio.name = `q${i}`;
+                radio.value = optIdx;
+                const span = document.createElement('span');
+                span.innerText = opt;
+                label.appendChild(radio);
+                label.appendChild(span);
+                optsDiv.appendChild(label);
+            });
+            card.appendChild(optsDiv);
+            formContainer.appendChild(card);
+        }
+    }
+    
+    function getCurrentAnswers() {
+        const answers = [];
+        for (let i = 0; i < questions.length; i++) {
+            const radios = document.getElementsByName(`q${i}`);
+            let selectedVal = null;
+            for (let r of radios) {
+                if (r.checked) {
+                    selectedVal = parseInt(r.value);
+                    break;
+                }
+            }
+            if (selectedVal === null) return null;
+            answers.push(selectedVal);
+        }
+        return answers;
+    }
+    
+    function onSubmit() {
+        const answers = getCurrentAnswers();
+        if (answers === null) {
+            alert("Пожалуйста, ответьте на все 12 вопросов!");
+            return;
+        }
+        addResponse(answers);
+        alert("Спасибо! Ваш ответ добавлен к статистике. Диаграммы обновятся.");
+        renderCharts();
+    }
+    
+    function resetStats() {
+        if (confirm("ВНИМАНИЕ! Это удалит ВСЮ статистику опроса. Вы уверены?")) {
+            localStorage.removeItem(STORAGE_KEY);
+            initPreloadedData();
+            renderCharts();
+            alert("Статистика сброшена до исходных 27 ответов.");
+        }
+    }
+    
+    function init() {
+        initPreloadedData();
+        buildForm();
+        renderCharts();
+        document.getElementById("submitBtn").addEventListener("click", onSubmit);
+        document.getElementById("resetStatsBtn").addEventListener("click", resetStats);
+    }
+    
+    init();
+</script>
+</body>
+</html>
